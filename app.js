@@ -3,7 +3,9 @@ const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']
 const ST = { 1: 'أشاهد', 2: 'أفهم', 3: 'أتدرب' }, L = ['أ', 'ب', 'ج', 'د'];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- المشهد ---------- */
-const cv = $('gl'), R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); R.outputEncoding = THREE.sRGBEncoding; THREE.ColorManagement.legacyMode = false;
+const cv = $('gl'); let R, has3d = true;
+try { R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); }
+catch (e) { has3d = false; R = { setPixelRatio() { }, setSize() { }, render() { } }; } // جهاز لا يدعم المجسمات: يبقى النص والأسئلة R.outputEncoding = THREE.sRGBEncoding; THREE.ColorManagement.legacyMode = false;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .05, 60);
 scene.add(new THREE.HemisphereLight(0xffffff, 0xd9c2a0, .85)); const sun = new THREE.DirectionalLight(0xffffff, .9); sun.position.set(2, 4, 3); scene.add(sun);
 const root = new THREE.Group(); scene.add(root); let cur = null, card = null, mode = 'home', stream = null, bounce = 0;
@@ -71,7 +73,7 @@ const nav = (b, f) => `<div class="row" style="justify-content:space-between">${
 const text = `النص`;
 function draw(extra = '') {
   let h = `<div class="top"><b>${sess.n === 2 ? 'تجربة' : ST[stn]}</b><span>${esc(sess.focus)}</span><button data-a="close" aria-label="إغلاق البطاقة">إغلاق</button></div>`;
-  if (!stream && !noCam && navigator.mediaDevices) h += '<div class="row"><button data-a="cam">اعرضي المجسم فوق البطاقة</button></div>';
+  if (has3d && !stream && !noCam && navigator.mediaDevices) h += '<div class="row"><button data-a="cam">اعرضي المجسم فوق البطاقة</button></div>';
   if (signUrl) h += `<details><summary>شاهدي بلغة الإشارة</summary><video class="sign" controls playsinline src="${signUrl}"></video></details>`;
   const full = `<details><summary>اعرضي النص</summary><p>${esc(sess.x.join(' '))}</p></details>`;
   if (stn === 1) {
